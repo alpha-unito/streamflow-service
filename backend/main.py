@@ -352,6 +352,7 @@ def get_default_project_streamflow_as_json(project_name: str):
 
     project_files: dict = {}
     streamflow_config = None
+    max_inline_file_size = 1024 * 1024
 
     for root, _dirs, files in os.walk(project_path):
         for filename in files:
@@ -359,6 +360,13 @@ def get_default_project_streamflow_as_json(project_name: str):
             relative_path = os.path.relpath(file_path, project_path).replace(os.sep, "/")
 
             try:
+                if filename != "streamflow.yml" and os.path.getsize(file_path) > max_inline_file_size:
+                    project_files[relative_path] = {
+                        "type": "binary",
+                        "content": "File exceeds the 1 MiB inline preview limit",
+                    }
+                    continue
+
                 if filename.endswith((".yml", ".yaml")):
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = yaml.safe_load(f)

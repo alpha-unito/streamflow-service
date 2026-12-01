@@ -8,6 +8,7 @@ restart.sh
 ssh
 id_rsa
 id_ed25519
+tmp
 
 # Environment Variables
 .env
